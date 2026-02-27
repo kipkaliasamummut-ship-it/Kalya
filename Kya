@@ -1,0 +1,57 @@
+# Rough example of a basic/old po_bot.py style (Martingale on candle color)
+# WARNING: This is illustrative — real use needs your SSID/cookie, risk management, and will likely get banned fast
+
+import time
+import random  # for demo
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+# ... other imports for waiting, etc.
+
+# You would normally get SSID from logged-in browser cookies
+SSID = "your_ssid_from_browser_here"
+
+driver = webdriver.Chrome()  # or undetected-chromedriver to try evade detection
+driver.get("https://pocketoption.com/")
+
+# Fake login simulation or inject SSID via localStorage/cookies
+# ... code to set auth ...
+
+def place_trade(direction, amount):
+    # Find asset, set amount, choose call/put, click buy
+    # Example selectors (they change often!)
+    driver.find_element(By.CSS_SELECTOR, ".asset-select").click()  # pick EURUSD etc.
+    driver.find_element(By.ID, "amount-input").send_keys(str(amount))
+    if direction == "call":
+        driver.find_element(By.CLASS_NAME, "call-btn").click()
+    else:
+        driver.find_element(By.CLASS_NAME, "put-btn").click()
+    time.sleep(1)  # wait for expiration or something
+
+martingale_step = 0
+base_amount = 1
+coefficient = 2.3  # classic Martingale-ish
+
+while True:
+    # Get last candle color somehow (via websocket sniff or screen read — hard part)
+    # Fake for example:
+    last_was_green = random.choice([True, False])
+    
+    if last_was_green:
+        direction = "call"  # or reverse logic
+    else:
+        direction = "put"
+    
+    amount = base_amount * (coefficient ** martingale_step)
+    place_trade(direction, amount)
+    
+    # Check win/lose (parse balance change or result popup)
+    # win = check_result()
+    # if win:
+    #     martingale_step = 0
+    # else:
+    #     martingale_step += 1
+    #     if martingale_step > 8:  # safety
+    #         martingale_step = 0
+    
+    time.sleep(60)  # 1min trades example
+
